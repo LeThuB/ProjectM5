@@ -1,5 +1,6 @@
 package Model.Dto.Resonse;
 
+import jakarta.validation.constraints.Size;
 import lombok.*;
 @Getter
 @Setter
@@ -15,4 +16,5 @@ public class RegisterResponse {
     private String avatar;
     private String address;
     private String phone;
+
 }
