@@ -1,0 +1,23 @@
+package projectM5.model.dto.response;
+
+import projectM5.model.entity.Role;
+import lombok.*;
+
+import java.util.Set;
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
+public class AccountResponse {
+
+    private Long id;
+    private String username;
+    private String email;
+    private String fullName;
+    private String avatar;
+    private String address;
+    private String phone;
+    private Set<Role> roles;
+
+}
