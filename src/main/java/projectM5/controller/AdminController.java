@@ -1,6 +1,7 @@
 package projectM5.controller;
 
-import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.web.bind.annotation.*;
 import projectM5.model.dto.response.AdminProductResponse;
 import projectM5.model.dto.response.AdminUserResponse;
 import projectM5.model.dto.response.ApiResponse;
@@ -13,9 +14,6 @@ import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
 
 import java.time.LocalDateTime;
 
@@ -29,19 +27,26 @@ public class AdminController {
     //xem ds user
     @GetMapping("/users")
     public ResponseEntity<ApiResponse<Page<AdminUserResponse>>> getAllUsers(
-            @PageableDefault(page = 0, size = 3, sort = "userId",
-                    direction = Sort.Direction.ASC
-            ) Pageable pageable) {
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "3") int size,
+            @RequestParam(defaultValue = "userId") String sortBy,
+            @RequestParam(defaultValue = "ASC") Sort.Direction direction
+    ) {
+
+        Pageable pageable = PageRequest.of(page, size);
 
         Page<AdminUserResponse> users = adminService.getAllUsers(pageable);
 
-        return ResponseEntity.ok( ApiResponse.success("Danh sach nguoi dung", users));
+        return ResponseEntity.ok(
+                ApiResponse.success("Danh sach nguoi dung", users)
+        );
     }
+
 
     //xem ds san pham
     @GetMapping("/products")
     public ResponseEntity<ApiResponse<Page<AdminProductResponse>>> getAllProducts(
-            @PageableDefault(page = 0, size = 10, sort = "productId",
+            @PageableDefault(page = 0, size = 3, sort = "productId",
                     direction = Sort.Direction.DESC
             ) Pageable pageable) {
 

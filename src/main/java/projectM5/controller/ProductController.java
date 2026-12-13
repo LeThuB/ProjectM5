@@ -35,8 +35,8 @@ private final ProductService productService;
                 .body(ApiResponse.success("Danh sach san pham",products));
     }
 
-    //xem theo id
-    @GetMapping("/{productId}")
+    //xem p theo id
+    @GetMapping("/{id}")
     public ResponseEntity<ApiResponse<ProductResponse>> getById(@PathVariable Long id){
         ProductResponse productResponse = productService.getById(id);
 

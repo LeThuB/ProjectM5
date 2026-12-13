@@ -36,6 +36,7 @@ private  final AddressService addressService;
 
         return carts.stream()
                 .map(item -> CartResponse.builder()
+                        .cartId(item.getCartId())
                         .productId(item.getProduct().getProductId())
                         .productName(item.getProduct().getProductName())
                         .quantity(item.getQuantity())

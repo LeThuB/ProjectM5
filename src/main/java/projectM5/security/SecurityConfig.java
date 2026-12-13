@@ -41,7 +41,7 @@ public class SecurityConfig {
                         .requestMatchers("/api.myservice.com/v1/auth/**").permitAll()
                         .requestMatchers("/api.myservice.com/v1/products/**").permitAll()
                         .requestMatchers("/api.myservice.com/v1/user/**").hasRole("USER")
-                        .requestMatchers("/api.myservice.com/v1/admim/**").hasRole("ADMIN"))
+                        .requestMatchers("/api.myservice.com/v1/admin/**").hasRole("ADMIN"))
 
                 .exceptionHandling(ex->ex
                         .authenticationEntryPoint(jwtEntryPoint)
