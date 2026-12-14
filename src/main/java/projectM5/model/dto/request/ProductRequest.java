@@ -15,12 +15,14 @@ public class ProductRequest {
     @Size(max = 100, message = "Tên sản phẩm tối đa 100 ký tự")
     private String productName;
 
+    @NotBlank(message = "Sku không được để trống")
+    private String sku;
 
     private String description;
 
     // Đơn giá
     @NotNull(message = "Đơn giá không được để trống")
-    @DecimalMin(value = "0.0", inclusive = false,
+    @DecimalMin(value = "0.0", inclusive = false,//khong chap nhan gia tri 0
             message = "Đơn giá phải lớn hơn 0")
     @Digits(integer = 8, fraction = 2,
             message = "Đơn giá tối đa 10 chữ số và 2 chữ số thập phân")

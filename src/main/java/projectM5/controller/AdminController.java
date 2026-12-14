@@ -1,11 +1,15 @@
 package projectM5.controller;
 
+import jakarta.validation.Valid;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
+import projectM5.model.dto.request.ProductRequest;
 import projectM5.model.dto.response.AdminProductResponse;
 import projectM5.model.dto.response.AdminUserResponse;
 import projectM5.model.dto.response.ApiResponse;
 import projectM5.model.dto.response.ProductResponse;
+import projectM5.security.UserPrincipal;
 import projectM5.service.AdminService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -55,6 +59,7 @@ public class AdminController {
         return  ResponseEntity.ok(ApiResponse.success("Danh sach san pham", products));
     }
 
+    //get product
     @GetMapping("/{productId}")
     public ResponseEntity<ApiResponse<AdminProductResponse>> getProductById(
             @PathVariable Long productId) {
@@ -62,6 +67,18 @@ public class AdminController {
         AdminProductResponse product = adminService.getProductById(productId);
 
         return ResponseEntity.ok(ApiResponse.success("Thông tin sản phẩm", product));
+    }
+
+    //them sp
+    @PostMapping
+    public ResponseEntity<ApiResponse<AdminProductResponse>> addProduct(
+            @Valid @RequestBody ProductRequest productRequest,
+            @AuthenticationPrincipal UserPrincipal userPrincipal) {
+
+        AdminProductResponse response = adminService.addProduct(productRequest, userPrincipal);
+
+        return ResponseEntity.status(HttpStatus.CREATED).body(ApiResponse.created(
+                        "Them san pham thanh cong", response));
     }
 
 }

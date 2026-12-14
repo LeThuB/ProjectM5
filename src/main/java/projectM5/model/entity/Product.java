@@ -17,39 +17,50 @@ import java.time.LocalDate;
 
 public class Product {
 
-    @Id
-    @GeneratedValue(strategy =GenerationType.IDENTITY)
-    @Column(name = "product_id")
-    private Long productId;
 
-    @Column(nullable = false, unique = true)
-    private String sku;
+@Id
+@GeneratedValue(strategy =GenerationType.IDENTITY)
+@Column(name = "product_id")
+private Long productId;
 
-    @Column(name = "product_name", nullable = false, unique = true, length = 100)
-    private String productName;
+@Column(nullable = false, unique = true)
+private String sku;
 
-
-    private String description;
-
-    @Column(name = "unit_price", precision = 10, scale = 2)
-    private BigDecimal unitPrice;
-
-    @Column(name = "stock_quantity", nullable = false)
-    private int stockQuantity;
+@Column(name = "product_name", nullable = false, unique = true, length = 100)
+private String productName;
 
 
-    private String image;
+private String description;
 
+@Column(name = "unit_price", precision = 10, scale = 2)
+private BigDecimal unitPrice;
+
+@Column(name = "stock_quantity", nullable = false)
+private int stockQuantity;
+
+
+private String image;
+
+@ManyToOne(fetch = FetchType.LAZY)
+@JoinColumn(name = "category_id", nullable = false)
+private Category category;
+
+@Column(name = "created_at", updatable = false)
+@CreationTimestamp
+private LocalDate createdAt;
+
+@Column(name = "updated_at")
+private LocalDate updatedAt;
+@PreUpdate
+public void onUpdate(){this.updatedAt = LocalDate.now();}
+
+    //luu lai admin them sp
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "category_id", nullable = false)
-    private Category category;
+    @JoinColumn(name = "created_by")
+    private User createdBy;
 
-    @Column(name = "created_at", updatable = false)
-    @CreationTimestamp
-    private LocalDate createdAt;
-
-    @Column(name = "updated_at")
-    private LocalDate updatedAt;
-    @PreUpdate
-    public void onUpdate(){this.updatedAt = LocalDate.now();}
+//lua admin sua
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "updated_by")
+    private User updatedBy;
 }

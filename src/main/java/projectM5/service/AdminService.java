@@ -1,11 +1,16 @@
 package projectM5.service;
 
+import jakarta.transaction.Transactional;
+import projectM5.exception.CustomEx.DuplicateResourceException;
 import projectM5.exception.CustomEx.ResourceNotFoundException;
+import projectM5.model.dto.request.ProductRequest;
 import projectM5.model.dto.response.AdminProductResponse;
 import projectM5.model.dto.response.AdminUserResponse;
 import projectM5.model.dto.response.ProductResponse;
+import projectM5.model.entity.Category;
 import projectM5.model.entity.Product;
 import projectM5.model.entity.User;
+import projectM5.repository.CategoryRepository;
 import projectM5.repository.ProductRepository;
 import projectM5.repository.RoleRepository;
 import projectM5.repository.UserRepository;
@@ -13,6 +18,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import projectM5.security.UserPrincipal;
 
 @Service
 @RequiredArgsConstructor
@@ -20,6 +26,7 @@ public class AdminService {
     private final RoleRepository roleRepository;
     private final UserRepository userRepository;
 private final ProductRepository productRepository;
+private  final CategoryRepository categoryRepository;
     //xem user
     public Page<AdminUserResponse> getAllUsers(Pageable pageable) {
 
@@ -74,4 +81,47 @@ public AdminProductResponse getProductById(Long productId) {
             .updatedAt(product.getUpdatedAt())
             .build();
 }
+
+//them san pham
+@Transactional
+    public AdminProductResponse addProduct(ProductRequest productRequest, UserPrincipal userPrincipal){
+
+        User admin = userRepository.findByEmail(userPrincipal.getUsername()).orElseThrow(()->
+                new ResourceNotFoundException("Khong tim thay Admin"));
+        if (productRepository.existsByProductName(productRequest.getProductName())){
+            throw new DuplicateResourceException("Ten sp da ton tai");
+        }
+
+        if (productRepository.existsBySku(productRequest.getSku())){
+            throw new DuplicateResourceException("Sku da ton tai");
+        }
+        Category category = categoryRepository.findById(productRequest.getCategoryId()).orElseThrow(()->
+                new ResourceNotFoundException("Khong tim thay Category co ID :"+ productRequest.getCategoryId()));
+
+        Product product = Product.builder()
+                .sku(productRequest.getSku())
+                .productName(productRequest.getProductName())
+                .description(productRequest.getDescription())
+                .unitPrice(productRequest.getUnitPrice())
+                .stockQuantity(productRequest.getStockQuantity())
+                .image(productRequest.getImage())
+                .category(category)
+                .createdBy(admin).build();
+
+        Product savedProduct =  productRepository.save(product);
+
+        return AdminProductResponse.builder()
+                .productId(savedProduct.getProductId())
+                .productName(savedProduct.getProductName())
+                .sku(savedProduct.getSku())
+                .description(savedProduct.getDescription())
+                .stockQuantity(savedProduct.getStockQuantity())
+                .unitPrice(savedProduct.getUnitPrice())
+                .image(savedProduct.getImage())
+                .createdAt(savedProduct.getCreatedAt())
+                .updatedAt(savedProduct.getUpdatedAt()).build();
+
+    }
+
+    //Khi sửa, bạn sẽ có thêm một điểm quan trọng: phải cập nhật updatedBy mà không làm mất createdBy
 }

@@ -9,9 +9,7 @@ import java.math.BigDecimal;
         name = "order_details",
         uniqueConstraints = {
                 @UniqueConstraint(
-                        columnNames = {"order_id", "product_id"}
-                )
-        }
+                        columnNames = {"order_id", "product_id"})}
 )
 @Builder
 @Getter
