@@ -24,10 +24,15 @@ public interface ProductRepository extends JpaRepository<Product,Long> {
     );
 
     @EntityGraph(attributePaths = "category")
+    Optional<Product> findById(Long id);
+
+    @EntityGraph(attributePaths = "category")
     @Query("SELECT p FROM Product p")
     Page<Product> findAllProducts(Pageable pageable);
 
+    boolean existsByProductNameAndProductIdNot(String name,Long id);
     boolean existsBySkuAndProductIdNot(String sku,Long id);
     boolean existsBySku(String sku);
     boolean existsByProductName(String productName);
+
 }

@@ -85,9 +85,10 @@ public AdminProductResponse getProductById(Long productId) {
 //them san pham
 @Transactional
     public AdminProductResponse addProduct(ProductRequest productRequest, UserPrincipal userPrincipal){
-
+        //tim admin
         User admin = userRepository.findByEmail(userPrincipal.getUsername()).orElseThrow(()->
                 new ResourceNotFoundException("Khong tim thay Admin"));
+        //check ten sp, sku, category
         if (productRepository.existsByProductName(productRequest.getProductName())){
             throw new DuplicateResourceException("Ten sp da ton tai");
         }
@@ -97,7 +98,7 @@ public AdminProductResponse getProductById(Long productId) {
         }
         Category category = categoryRepository.findById(productRequest.getCategoryId()).orElseThrow(()->
                 new ResourceNotFoundException("Khong tim thay Category co ID :"+ productRequest.getCategoryId()));
-
+        //+luu admin
         Product product = Product.builder()
                 .sku(productRequest.getSku())
                 .productName(productRequest.getProductName())
@@ -119,9 +120,48 @@ public AdminProductResponse getProductById(Long productId) {
                 .unitPrice(savedProduct.getUnitPrice())
                 .image(savedProduct.getImage())
                 .createdAt(savedProduct.getCreatedAt())
-                .updatedAt(savedProduct.getUpdatedAt()).build();
+                .build();
 
     }
 
-    //Khi sửa, bạn sẽ có thêm một điểm quan trọng: phải cập nhật updatedBy mà không làm mất createdBy
+    //update sp
+    @Transactional
+    public AdminProductResponse updateProduct(Long productId, ProductRequest productRequest, UserPrincipal userPrincipal){
+        //tim admin
+        User admin = userRepository.findByEmail(userPrincipal.getUsername()).orElseThrow(()->
+                new ResourceNotFoundException("Khong tim thay Admin"));
+        Product product = productRepository.findById(productId).orElseThrow(()->
+                new ResourceNotFoundException("khong tim thay san pham"));
+        //check name sku cate
+        if (productRepository.existsBySkuAndProductIdNot(productRequest.getSku(),productId )){
+            throw new DuplicateResourceException("Sku da ton tai");
+        }
+        if (productRepository.existsByProductNameAndProductIdNot(productRequest.getProductName(), productId)){
+            throw new DuplicateResourceException("Ten sp da ton tai");
+        }
+        Category category = categoryRepository.findById(productRequest.getCategoryId()).orElseThrow(()->
+                new ResourceNotFoundException("Category khong ton tai"));
+
+        product.setSku(productRequest.getSku());
+        product.setProductName(productRequest.getProductName());
+        product.setDescription(productRequest.getDescription());
+        product.setUnitPrice(productRequest.getUnitPrice());
+        product.setStockQuantity(productRequest.getStockQuantity());
+        product.setImage(productRequest.getImage());
+        product.setCategory(category);
+        product.setUpdatedBy(admin);
+
+
+        return AdminProductResponse.builder()
+                .productId(product.getProductId())
+                .productName(product.getProductName())
+                .sku(product.getSku())
+                .description(product.getDescription())
+                .stockQuantity(product.getStockQuantity())
+                .unitPrice(product.getUnitPrice())
+                .image(product.getImage())
+                .createdAt(product.getCreatedAt())
+                .updatedAt(product.getUpdatedAt())
+                .build();
+    }
 }
