@@ -2,6 +2,7 @@ package projectM5.controller;
 
 import jakarta.validation.Valid;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 import projectM5.model.dto.request.ProductRequest;
@@ -77,8 +78,20 @@ public class AdminController {
 
         AdminProductResponse response = adminService.addProduct(productRequest, userPrincipal);
 
-        return ResponseEntity.status(HttpStatus.CREATED).body(ApiResponse.created(
-                        "Them san pham thanh cong", response));
+        return ResponseEntity.status(HttpStatus.CREATED).body(
+                ApiResponse.created("Them san pham thanh cong", response));
+    }
+
+    //sua sp
+    @PutMapping("/{productId}")
+    public ResponseEntity<ApiResponse<AdminProductResponse>> updateProduct(
+            @PathVariable Long productId,
+            @Valid @RequestBody ProductRequest productRequest,
+            @AuthenticationPrincipal UserPrincipal userPrincipal) {
+
+        AdminProductResponse response = adminService.updateProduct(productId, productRequest, userPrincipal);
+
+        return ResponseEntity.ok(ApiResponse.success("Cap nhat san pham thanh cong", response));
     }
 
 }

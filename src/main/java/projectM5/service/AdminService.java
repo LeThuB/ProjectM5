@@ -1,6 +1,7 @@
 package projectM5.service;
 
 import jakarta.transaction.Transactional;
+import projectM5.exception.CustomEx.BadRequestEx;
 import projectM5.exception.CustomEx.DuplicateResourceException;
 import projectM5.exception.CustomEx.ResourceNotFoundException;
 import projectM5.model.dto.request.ProductRequest;
@@ -23,7 +24,6 @@ import projectM5.security.UserPrincipal;
 @Service
 @RequiredArgsConstructor
 public class AdminService {
-    private final RoleRepository roleRepository;
     private final UserRepository userRepository;
 private final ProductRepository productRepository;
 private  final CategoryRepository categoryRepository;
@@ -88,16 +88,21 @@ public AdminProductResponse getProductById(Long productId) {
         //tim admin
         User admin = userRepository.findByEmail(userPrincipal.getUsername()).orElseThrow(()->
                 new ResourceNotFoundException("Khong tim thay Admin"));
-        //check ten sp, sku, category
-        if (productRepository.existsByProductName(productRequest.getProductName())){
+        //check ten sp, sku
+        if (productRepository.existsByProductNameIgnoreCaseAndIsDeletedFalse(productRequest.getProductName())){
             throw new DuplicateResourceException("Ten sp da ton tai");
         }
 
-        if (productRepository.existsBySku(productRequest.getSku())){
+        if (productRepository.existsBySkuAndIsDeletedFalse(productRequest.getSku())){
             throw new DuplicateResourceException("Sku da ton tai");
         }
+        //check category
         Category category = categoryRepository.findById(productRequest.getCategoryId()).orElseThrow(()->
                 new ResourceNotFoundException("Khong tim thay Category co ID :"+ productRequest.getCategoryId()));
+
+       if (category.getStatus() == false){
+           throw new BadRequestEx("Danh muc da ngung kinh doanh");
+       }
         //+luu admin
         Product product = Product.builder()
                 .sku(productRequest.getSku())
@@ -130,17 +135,22 @@ public AdminProductResponse getProductById(Long productId) {
         //tim admin
         User admin = userRepository.findByEmail(userPrincipal.getUsername()).orElseThrow(()->
                 new ResourceNotFoundException("Khong tim thay Admin"));
-        Product product = productRepository.findById(productId).orElseThrow(()->
+        Product product = productRepository.findByIdAndNotDeleted(productId).orElseThrow(()->
                 new ResourceNotFoundException("khong tim thay san pham"));
-        //check name sku cate
-        if (productRepository.existsBySkuAndProductIdNot(productRequest.getSku(),productId )){
+        //check name sku
+        if (productRepository.existsBySkuAndIsDeletedFalseAndProductIdNot(productRequest.getSku(),productId )){
             throw new DuplicateResourceException("Sku da ton tai");
         }
-        if (productRepository.existsByProductNameAndProductIdNot(productRequest.getProductName(), productId)){
+        if (productRepository.existsByProductNameIgnoreCaseAndIsDeletedFalseAndProductIdNot(productRequest.getProductName(), productId)){
             throw new DuplicateResourceException("Ten sp da ton tai");
         }
+        //check category khong ton tai, ngung kd
         Category category = categoryRepository.findById(productRequest.getCategoryId()).orElseThrow(()->
-                new ResourceNotFoundException("Category khong ton tai"));
+                new ResourceNotFoundException("Khong tim thay Category co ID :"+ productRequest.getCategoryId()));
+
+        if (category.getStatus() == false){
+            throw new BadRequestEx("Danh muc da ngung kinh doanh");
+        }
 
         product.setSku(productRequest.getSku());
         product.setProductName(productRequest.getProductName());

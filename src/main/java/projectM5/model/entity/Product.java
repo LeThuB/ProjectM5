@@ -54,6 +54,10 @@ private LocalDate updatedAt;
 @PreUpdate
 public void onUpdate(){this.updatedAt = LocalDate.now();}
 
+    @Column(nullable = false)
+    @Builder.Default
+    private Boolean isDeleted = false;
+
     //luu lai admin them sp
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "created_by")
@@ -63,4 +67,5 @@ public void onUpdate(){this.updatedAt = LocalDate.now();}
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "updated_by")
     private User updatedBy;
+
 }

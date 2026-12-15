@@ -16,7 +16,7 @@ public class ProductService {
 
     private final ProductRepository productRepository;
 
-    //xem danh sach phan trang sap xep
+    //xem danh sach duoc ban
 public Page<ProductResponse> getProducts(Pageable pageable) {
     Page<Product> products = productRepository.findAll(pageable);
 
@@ -28,9 +28,9 @@ public Page<ProductResponse> getProducts(Pageable pageable) {
             product.getImage()));
 }
 
-//xem theo id
+//xem sp theo id
 public ProductResponse getById(Long id){
-    Product product = productRepository.findById(id).orElseThrow(()->
+    Product product = productRepository.findByIdAndNotDeleted(id).orElseThrow(()->
             new ResourceNotFoundException("Khong tim thay san pham co ID "+ id));
     ProductResponse productResponse = ProductResponse.builder()
             .productId(product.getProductId())

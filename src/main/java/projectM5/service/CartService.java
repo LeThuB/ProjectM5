@@ -50,9 +50,13 @@ private  final AddressService addressService;
     public List<CartResponse> addToCart(Long userId, CartRequest request) {
 
         //kiem tra sp ton tai
-        Product product = productRepository.findById(request.getProductId()).orElseThrow(() ->
+        Product product = productRepository.findByIdAndNotDeleted(request.getProductId()).orElseThrow(() ->
                 new ResourceNotFoundException("Khong tim thay san pham"));
-
+       //check category
+        if (!Boolean.TRUE.equals(product.getCategory().getStatus())) //neu false or null
+        {
+            throw new BadRequestEx("Danh mục đã ngừng kinh doanh");
+        }
         //tim sp trong gio co cong them chua co tao moi
         ShoppingCart cart = cartRepository.findByUserUserIdAndProductProductId(userId, request.getProductId())
                 .orElse(null);
@@ -70,7 +74,6 @@ private  final AddressService addressService;
             cart.setProduct(product);
             cart.setUser(user);
         }
-
         //check ton kho
         if (totalQuantity > product.getStockQuantity()) {
             throw new BadRequestEx("Số lượng tồn kho không đủ");
@@ -97,7 +100,16 @@ public CartResponse updateCart(Long userId, Long cartId, UpdateCartRequest reque
         //kiem tra sp ton tai trog gio cua user
     ShoppingCart cart = cartRepository.findByCartIdAndUserUserId(cartId, userId).orElseThrow(() ->
                     new ResourceNotFoundException("Khong tim thay san pham trong gio hang"));
-
+    // Lấy product
+    Product product = cart.getProduct();
+    //check sp not delete category status
+    if (product.getIsDeleted() == true){
+        throw new ResourceNotFoundException("San pham khong ton tai");
+    }
+    if (!Boolean.TRUE.equals(product.getCategory().getStatus())) //neu false or null
+    {
+        throw new BadRequestEx("Danh mục đã ngừng kinh doanh");
+    }
     if (request.getQuantity() > cart.getProduct().getStockQuantity()) {
         throw new BadRequestEx("Số lượng tồn kho không đủ");
     }
@@ -137,18 +149,27 @@ public void deleteCart(Long userId, Long cartId) {
         BigDecimal totalPrice = BigDecimal.ZERO;
         List<OrderDetail> details = new ArrayList<>();
 
-//kiem tra tung san pham, khoa du lieu
+       //kiem tra tung san pham, khoa du lieu
         for (ShoppingCart cart : carts) {
             Long productId = cart.getProduct().getProductId();
             Product product = productRepository.findByIdForUpdate(productId).orElseThrow(() ->
                     new ResourceNotFoundException("Sản phẩm không tồn tại"));
 
+            //check sp isdeleted
+            if (product.getIsDeleted() == true){
+                throw new ResourceNotFoundException("San pham khong ton tai");
+            }
+            //check category
+            if (!Boolean.TRUE.equals(product.getCategory().getStatus())) //neu false or null
+            {
+                throw new BadRequestEx("Danh mục đã ngừng kinh doanh");
+            }
             // kiem tra so luong dat
             if (cart.getQuantity() == null || cart.getQuantity() <= 0) {
                 throw new BadRequestEx("Số lượng sản phẩm không hợp lệ");
             }
 
-            // Kiểm tra tồn kho
+            // check ton kho
             if (product.getStockQuantity() < cart.getQuantity()) {
                 throw new BadRequestEx("Sản phẩm " + product.getProductName() + " không đủ số lượng trong kho");
             }
@@ -169,7 +190,7 @@ public void deleteCart(Long userId, Long cartId) {
             details.add(detail);
         }
         Order order = Order.builder()
-                .user(carts.get(0).getUser()) //cac ban ghi deu thuoc 1 user nen chi can lay ban dau tien
+                .user(carts.get(0).getUser()) //cac ban ghi deu thuoc 1 user nen chi can lay dong dau tien
                 .totalPrice(totalPrice)
                 .status(OrderStatus.WAITING)
                 .receiveName(request.getReceiveName())

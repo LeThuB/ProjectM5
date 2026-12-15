@@ -14,7 +14,9 @@ import java.util.Optional;
 
 public interface ProductRepository extends JpaRepository<Product,Long> {
     @EntityGraph(attributePaths = "category")
-    @Query("SELECT p FROM Product p WHERE p.stockQuantity > 0")
+    @Query(""" 
+SELECT p FROM Product p WHERE p.stockQuantity > 0
+    AND p.isDeleted = false AND p.category.status = true""")
     Page<Product> findAll(Pageable pageable);
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
@@ -24,15 +26,19 @@ public interface ProductRepository extends JpaRepository<Product,Long> {
     );
 
     @EntityGraph(attributePaths = "category")
-    Optional<Product> findById(Long id);
+    @Query("""
+    SELECT p FROM Product p WHERE p.productId = :id
+    AND p.isDeleted = false""")
+    Optional<Product> findByIdAndNotDeleted(@Param("id") Long id);
 
     @EntityGraph(attributePaths = "category")
-    @Query("SELECT p FROM Product p")
+    @Query("SELECT p FROM Product p ")
     Page<Product> findAllProducts(Pageable pageable);
 
-    boolean existsByProductNameAndProductIdNot(String name,Long id);
-    boolean existsBySkuAndProductIdNot(String sku,Long id);
-    boolean existsBySku(String sku);
-    boolean existsByProductName(String productName);
+    boolean existsByProductIdAndIsDeletedFalse(Long productId);
+    boolean existsByProductNameIgnoreCaseAndIsDeletedFalseAndProductIdNot(String productName, Long productId);
+    boolean existsBySkuAndIsDeletedFalseAndProductIdNot(String sku, Long productId);
+    boolean existsBySkuAndIsDeletedFalse(String sku);
+    boolean existsByProductNameIgnoreCaseAndIsDeletedFalse(String productName);
 
 }
