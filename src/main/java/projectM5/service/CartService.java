@@ -149,16 +149,12 @@ public void deleteCart(Long userId, Long cartId) {
         BigDecimal totalPrice = BigDecimal.ZERO;
         List<OrderDetail> details = new ArrayList<>();
 
-       //kiem tra tung san pham, khoa du lieu
+       //kiem tra tung san pham, khoa sp
         for (ShoppingCart cart : carts) {
             Long productId = cart.getProduct().getProductId();
             Product product = productRepository.findByIdForUpdate(productId).orElseThrow(() ->
                     new ResourceNotFoundException("Sản phẩm không tồn tại"));
 
-            //check sp isdeleted
-            if (product.getIsDeleted() == true){
-                throw new ResourceNotFoundException("San pham khong ton tai");
-            }
             //check category
             if (!Boolean.TRUE.equals(product.getCategory().getStatus())) //neu false or null
             {

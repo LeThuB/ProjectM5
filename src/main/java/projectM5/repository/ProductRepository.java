@@ -20,7 +20,9 @@ SELECT p FROM Product p WHERE p.stockQuantity > 0
     Page<Product> findAll(Pageable pageable);
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
-    @Query("SELECT p FROM Product p WHERE p.productId = :id")
+    @Query("""
+    SELECT p FROM Product p WHERE p.productId = :id
+    AND p.isDeleted = false""")
     Optional<Product> findByIdForUpdate(
             @Param("id") Long id
     );
